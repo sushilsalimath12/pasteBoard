@@ -6,11 +6,6 @@ Copies you make while the editor is focused are saved as sticky notes. Pin impor
 
 **Author:** Sushil Salimath (`sushilsalimath`)
 
-<!-- After you add safe screenshots under media/, uncomment these lines:
-![PasteBoard board](media/02-open-board.png)
-![Sticky notes](media/03-sticky-notes.png)
--->
-
 ---
 
 ## Install (for users)
@@ -24,8 +19,6 @@ Copies you make while the editor is focused are saved as sticky notes. Pin impor
 5. Reload if prompted
 
 Extension id: `sushilsalimath.pasteboard`
-
-<!-- ![Install PasteBoard](media/01-install.png) -->
 
 ### Option B — From a `.vsix` file (before / without Marketplace)
 
@@ -63,8 +56,6 @@ Or:
 4. Click a sticky to paste it into the active editor
 5. Use **Pin** to keep important items, **Search** to find older ones, **Delete** to remove
 
-<!-- ![Paste into editor](media/04-paste-demo.png) -->
-
 **Note:** PasteBoard only sees clipboard changes while Cursor/VS Code is focused. It does not replace the Windows system clipboard history (`Win+V`).
 
 ---
@@ -98,14 +89,6 @@ Yes. PasteBoard is a normal Cursor/VS Code extension. It does **not** depend on:
 - any special local setup beyond Cursor or VS Code
 
 Anyone who installs it gets the same features on their machine.
-
----
-
-## Screenshots vs video
-
-- **Screenshots in this README** are best for Marketplace (fast to scan, work offline on the store page)
-- A **short 10–20s video** is optional — upload to YouTube and link here; do not put large video files in the extension package
-- Capture rules (author only): see `media/SCREENSHOTS.md` — never include client/company code or paths
 
 ---
 

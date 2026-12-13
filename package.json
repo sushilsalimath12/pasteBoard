@@ -2,7 +2,8 @@
   "name": "pasteboard",
   "displayName": "PasteBoard",
   "description": "Keep what you copy as sticky notes. Pin the useful ones, search later, and paste with a click.",
-  "version": "0.1.0",
+  "icon": "media/icon.png",
+  "version": "0.1.1",
   "publisher": "sushilsalimath",
   "author": {
     "name": "Sushil Salimath"
@@ -116,10 +117,6 @@
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^3.2.1",
     "typescript": "^5.4.5"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/sushilsalimath12/pasteBoard"
   },
   "license": "MIT"
 }
