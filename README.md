@@ -1,94 +1,100 @@
 # PasteBoard
 
-Sticky clipboard history for **Cursor** and **VS Code**.
+**Sticky clipboard history for Cursor and VS Code.**
 
-Copies you make while the editor is focused are saved as sticky notes. Pin important ones, search, then click to paste into your editor.
+Copy once → keep it as a sticky note → pin what matters → search later → paste with a click.
+
+Everything stays **on your machine**. Nothing is uploaded.
+
+![PasteBoard board](media/02-open-board.png)
 
 **Author:** Sushil Salimath (`sushilsalimath`)
 
----
-
-## Install (for users)
-
-### Option A — From the Marketplace (after publish)
-
-1. Open **Cursor** or **VS Code**
-2. Open Extensions: `Ctrl+Shift+X` (Mac: `Cmd+Shift+X`)
-3. Search for **PasteBoard**
-4. Click **Install**
-5. Reload if prompted
-
-Extension id: `sushilsalimath.pasteboard`
-
-### Option B — From a `.vsix` file (before / without Marketplace)
-
-1. Download `pasteboard-0.1.0.vsix` (or the latest release)
-2. In Cursor/VS Code open Extensions (`Ctrl+Shift+X`)
-3. Click the `...` menu at the top of the Extensions view
-4. Choose **Install from VSIX...**
-5. Select the `.vsix` file
-6. Click **Reload** when asked
+**Install ID:** `sushilsalimath.pasteboard`
 
 ---
 
-## Launch / open PasteBoard
+## Why PasteBoard?
 
-Any of these:
+- Stop re-copying the same snippet five times
+- Pin the few notes you reuse all day
+- Search older copies without leaving the editor
+- Works the same for every user — no special setup
+
+![Sticky notes](media/03-sticky-notes.png)
+
+---
+
+## Install
+
+### In Cursor (recommended)
+
+1. Open **Extensions** (`Ctrl+Shift+X` / `Cmd+Shift+X`)
+2. Search **PasteBoard**
+3. Click **Install**
+4. Reload if prompted
+
+Or Command Palette → `ext install sushilsalimath.pasteboard`
+
+Open VSX: [open-vsx.org/extension/sushilsalimath/pasteboard](https://open-vsx.org/extension/sushilsalimath/pasteboard)
+
+![Install PasteBoard](media/01-install.png)
+
+### From a `.vsix` file
+
+1. Download the latest `pasteboard-*.vsix` release
+2. Extensions → `...` → **Install from VSIX...**
+3. Reload when asked
+
+---
+
+## Quick start
 
 | Action | Windows / Linux | Mac |
 |---|---|---|
 | Open PasteBoard | `Ctrl+Alt+V` | `Cmd+Alt+V` |
 | Capture clipboard now | `Ctrl+Alt+C` | `Cmd+Alt+C` |
-| Paste latest item | `Ctrl+Alt+Shift+V` | `Cmd+Alt+Shift+V` |
+| Paste latest note | `Ctrl+Alt+Shift+V` | `Cmd+Alt+Shift+V` |
 
-Or:
-
-1. Click the **PasteBoard** (sticky notes) icon in the left **Activity Bar**
-2. Or press `Ctrl+Shift+P` → run **PasteBoard: Open**
-
----
-
-## How to use
+Or click the **PasteBoard** sticky-notes icon in the Activity Bar.
 
 1. Keep Cursor/VS Code focused
-2. Copy text as usual (`Ctrl+C` / `Cmd+C`)
-3. Open PasteBoard — your copy appears as a sticky note
-4. Click a sticky to paste it into the active editor
-5. Use **Pin** to keep important items, **Search** to find older ones, **Delete** to remove
+2. Copy text as usual
+3. Open PasteBoard — your copy appears as a sticky
+4. Click a sticky to paste into the active editor
+5. Use **Pin**, **Search**, and **Delete** as needed
 
-**Note:** PasteBoard only sees clipboard changes while Cursor/VS Code is focused. It does not replace the Windows system clipboard history (`Win+V`).
+![Paste into editor](media/04-paste-demo.png)
 
----
-
-## Settings
-
-Open Settings and search for `PasteBoard`:
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `pasteBoard.maxItems` | `25` | Max items kept (pinned are always kept) |
-| `pasteBoard.pollIntervalMs` | `1000` | How often clipboard is checked |
-| `pasteBoard.autoCapture` | `true` | Auto-save copies while focused |
+**Note:** PasteBoard only sees clipboard changes while Cursor/VS Code is focused. It does not replace system clipboard history (`Win+V` on Windows).
 
 ---
 
 ## Privacy
 
-- Clipboard text is stored **only on your own computer** (editor local storage)
-- Nothing is uploaded to a server
-- Other users get their **own** separate history — nobody shares your copies
+- Clipboard text is stored **only on your computer** (editor local storage)
+- Nothing is sent to a server
+- Other installs get their **own** history — nobody shares your copies
 
 ---
 
-## Works for everyone?
+## Settings
 
-Yes. PasteBoard is a normal Cursor/VS Code extension. It does **not** depend on:
+Search Settings for `PasteBoard`:
 
-- the author’s PC, folders, or Cursor chat/agent history
-- any company/client project
-- any special local setup beyond Cursor or VS Code
+| Setting | Default | Meaning |
+|---|---|---|
+| `pasteBoard.maxItems` | `25` | Max notes kept (pinned always stay) |
+| `pasteBoard.pollIntervalMs` | `1000` | How often clipboard is checked |
+| `pasteBoard.autoCapture` | `true` | Auto-save copies while focused |
 
-Anyone who installs it gets the same features on their machine.
+---
+
+## Feedback
+
+If PasteBoard saves you time, a short rating on Open VSX helps others find it.
+
+Issues and ideas: use your preferred contact on the Marketplace / Open VSX publisher page.
 
 ---
 
@@ -100,11 +106,9 @@ npm run compile
 npm run package
 ```
 
-Then publish with your personal Marketplace publisher:
-
 ```powershell
 npx vsce login sushilsalimath
-npx vsce publish
+npx vsce publish --allow-missing-repository --no-dependencies
 ```
 
 Press **F5** in this project folder to test in an Extension Development Host window.

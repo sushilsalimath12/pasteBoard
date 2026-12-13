@@ -1,47 +1,42 @@
-# PasteBoard screenshots — capture rules
+# PasteBoard screenshots — capture rules (author only)
 
 ## Do use
-- A Cursor/VS Code window opened **only** on this folder: `clipboard-stickies` / PasteBoard project
-- An empty `Untitled` text file (type a few harmless words like `hello` / `invoice total`)
-- PasteBoard sidebar (Board view), Capture button, sticky notes
-- Extensions search result for “PasteBoard” (after publish)
+- A Cursor/VS Code window opened **only** on this PasteBoard project folder
+- An empty `Untitled` file with harmless demo text only: `hello`, `meeting notes`, `invoice total`
+- PasteBoard Board panel, Capture, sticky notes
+- Extensions search for “PasteBoard”
 - Command Palette showing `PasteBoard: Open`
 
 ## Never include
-- Stryker, SIT, Salesforce org names, or any client repo path
-- Client Apex/LWC/metadata, usernames, emails, or internal tickets
-- Your work Microsoft account, Teams, Outlook, or VPN UI
+- Any employer/client names, org names, or internal project folders
+- Client source code, usernames, work emails, tickets, or VPN / work account UI
 - Real secrets, passwords, tokens, customer names, or PHI
-- Windows title bar / Explorer path that shows `SIT Reopos` or company folders
+- Windows title bar or Explorer paths that show work/client directories
 
-## Recommended set (3–5 images)
+## Demo-only stickies (safe)
+- `hello`
+- `meeting notes`
+- `invoice total`
+- `API key placeholder` (words only — never a real key)
+
+## Recommended set
 
 | File | What to show |
 |---|---|
 | `01-install.png` | Extensions → PasteBoard → Install |
-| `02-open-board.png` | PasteBoard Board panel open (empty or demo stickies only) |
-| `03-sticky-notes.png` | 2–3 fake stickies (`hello`, `meeting notes`, `API key placeholder`) |
-| `04-paste-demo.png` | Click sticky → text pasted into Untitled editor |
-| `05-shortcuts.png` | Optional: Command Palette with PasteBoard commands |
+| `02-open-board.png` | Board open with demo stickies |
+| `03-sticky-notes.png` | Close-up of 2–3 demo stickies |
+| `04-paste-demo.png` | Click sticky → paste into Untitled |
 
-## How to capture safely (Windows)
+## Capture steps (Windows)
 
-1. Close any window that has client code open
-2. File → Open Folder → this PasteBoard project only  
-   (or Extension Development Host / clean window)
-3. Create **Untitled-1** and type only demo text
+1. Close every window that has work/client code open
+2. File → Open Folder → this PasteBoard project only
+3. Create Untitled and type only demo text above
 4. Open PasteBoard (`Ctrl+Alt+V`)
-5. Snipping Tool → capture only the editor area you need
-6. Save into `media/` with the names above
-7. Before publishing, zoom each image and confirm no client path/text is visible
-
-## Video (optional)
-
-- Prefer **screenshots in README** for Marketplace
-- If you add a video: max ~10–20 seconds, upload to **YouTube (unlisted/public)**, link in README
-- Same rules: no client code, no company folder paths in the recording
-- Do not commit large video files into the extension repo
+5. Snipping Tool → crop tightly → save under `media/`
+6. Zoom each image and confirm no work path or client text is visible before publish
 
 ## Marketplace tip
 
-Keep images under ~1 MB each. Crop tightly. Dark theme is fine if text is readable.
+Prefer real product screenshots when you can capture them safely. Keep images under ~1 MB. Crop tightly.

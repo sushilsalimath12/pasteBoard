@@ -1,9 +1,9 @@
 {
   "name": "pasteboard",
   "displayName": "PasteBoard",
-  "description": "Keep what you copy as sticky notes. Pin the useful ones, search later, and paste with a click.",
+  "description": "Sticky clipboard history for Cursor and VS Code. Save copies as sticky notes, pin favorites, search, and paste with one click — all stored locally.",
   "icon": "media/icon.png",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "sushilsalimath",
   "author": {
     "name": "Sushil Salimath"
@@ -16,11 +16,15 @@
   ],
   "keywords": [
     "clipboard",
+    "clipboard history",
     "pasteboard",
     "paste",
-    "history",
+    "multi clipboard",
     "sticky notes",
-    "snippets"
+    "snippets",
+    "cursor",
+    "productivity",
+    "copy paste"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -110,7 +114,7 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "package": "vsce package --no-dependencies"
+    "package": "vsce package --no-dependencies --allow-missing-repository --baseContentUrl https://github.com/sushilsalimath12/pasteBoard/raw/main --baseImagesUrl https://github.com/sushilsalimath12/pasteBoard/raw/main"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
