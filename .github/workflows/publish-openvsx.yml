@@ -1,0 +1,30 @@
+name: Publish Open VSX
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Package extension
+        run: npm run package
+
+      - name: Publish to Open VSX
+        run: npx ovsx publish --trusted-publishing --packagePath "$(ls pasteboard-*.vsix | head -n 1)"
