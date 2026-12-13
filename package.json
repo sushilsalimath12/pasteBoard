@@ -1,0 +1,125 @@
+{
+  "name": "pasteboard",
+  "displayName": "PasteBoard",
+  "description": "Keep what you copy as sticky notes. Pin the useful ones, search later, and paste with a click.",
+  "version": "0.1.0",
+  "publisher": "sushilsalimath",
+  "author": {
+    "name": "Sushil Salimath"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "clipboard",
+    "pasteboard",
+    "paste",
+    "history",
+    "sticky notes",
+    "snippets"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "pasteBoard.open",
+        "title": "PasteBoard: Open",
+        "icon": "$(note)"
+      },
+      {
+        "command": "pasteBoard.capture",
+        "title": "PasteBoard: Save Clipboard Now"
+      },
+      {
+        "command": "pasteBoard.clear",
+        "title": "PasteBoard: Clear Unpinned Notes"
+      },
+      {
+        "command": "pasteBoard.pasteLatest",
+        "title": "PasteBoard: Paste Latest Note"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "pasteBoard.open",
+        "key": "ctrl+alt+v",
+        "mac": "cmd+alt+v"
+      },
+      {
+        "command": "pasteBoard.capture",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c"
+      },
+      {
+        "command": "pasteBoard.pasteLatest",
+        "key": "ctrl+alt+shift+v",
+        "mac": "cmd+alt+shift+v"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pasteBoard",
+          "title": "PasteBoard",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "pasteBoard": [
+        {
+          "type": "webview",
+          "id": "pasteBoard.panel",
+          "name": "Board"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PasteBoard",
+      "properties": {
+        "pasteBoard.maxItems": {
+          "type": "number",
+          "default": 25,
+          "minimum": 5,
+          "maximum": 100,
+          "description": "How many notes to keep. Pinned notes stay even if you go over this."
+        },
+        "pasteBoard.pollIntervalMs": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 500,
+          "maximum": 5000,
+          "description": "How often to look for new copies while the window is focused (milliseconds)."
+        },
+        "pasteBoard.autoCapture": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically save what you copy while this window is focused."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.4.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sushilsalimath/pasteboard"
+  },
+  "license": "MIT"
+}

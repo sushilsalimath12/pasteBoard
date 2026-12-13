@@ -1,0 +1,163 @@
+import * as vscode from "vscode";
+import { ClipboardStore } from "./clipboardStore";
+import { PasteBoardPanelProvider } from "./panelProvider";
+
+let pollTimer: NodeJS.Timeout | undefined;
+let lastClipboard = "";
+
+export function activate(context: vscode.ExtensionContext): void {
+  const store = new ClipboardStore(context);
+
+  const provider = new PasteBoardPanelProvider(
+    context.extensionUri,
+    store,
+    async (text) => {
+      const editor = vscode.window.activeTextEditor;
+      if (editor) {
+        await editor.edit((editBuilder) => {
+          if (editor.selection.isEmpty) {
+            editBuilder.insert(editor.selection.active, text);
+          } else {
+            editBuilder.replace(editor.selection, text);
+          }
+        });
+      } else {
+        await vscode.env.clipboard.writeText(text);
+        vscode.window.showInformationMessage("No editor open, so I copied it to your clipboard instead.");
+      }
+    },
+    async (text) => {
+      await vscode.env.clipboard.writeText(text);
+      lastClipboard = text;
+      vscode.window.setStatusBarMessage("Copied", 1500);
+    }
+  );
+
+  context.subscriptions.push(
+    vscode.window.registerWebviewViewProvider(PasteBoardPanelProvider.viewType, provider)
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("pasteBoard.open", async () => {
+      await vscode.commands.executeCommand("pasteBoard.panel.focus");
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("pasteBoard.capture", async () => {
+      const text = await vscode.env.clipboard.readText();
+      const maxItems = getMaxItems();
+      const created = await store.addText(text, maxItems);
+      if (created) {
+        lastClipboard = created.text;
+        provider.refresh();
+        vscode.window.setStatusBarMessage("Saved to your board", 1500);
+      } else {
+        vscode.window.showWarningMessage("Clipboard's empty — copy something first.");
+      }
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("pasteBoard.clear", async () => {
+      await store.clearUnpinned(getMaxItems());
+      provider.refresh();
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("pasteBoard.pasteLatest", async () => {
+      const items = store.getAll();
+      if (!items.length) {
+        vscode.window.showWarningMessage("Nothing on the board yet.");
+        return;
+      }
+      const text = items[0].text;
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) {
+        await vscode.env.clipboard.writeText(text);
+        return;
+      }
+      await editor.edit((editBuilder) => {
+        if (editor.selection.isEmpty) {
+          editBuilder.insert(editor.selection.active, text);
+        } else {
+          editBuilder.replace(editor.selection, text);
+        }
+      });
+    })
+  );
+
+  void bootstrapClipboard(store, provider);
+  startPolling(store, provider);
+
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("pasteBoard")) {
+        stopPolling();
+        startPolling(store, provider);
+      }
+    })
+  );
+
+  context.subscriptions.push({
+    dispose: () => stopPolling(),
+  });
+}
+
+export function deactivate(): void {
+  stopPolling();
+}
+
+async function bootstrapClipboard(store: ClipboardStore, provider: PasteBoardPanelProvider): Promise<void> {
+  try {
+    lastClipboard = await vscode.env.clipboard.readText();
+  } catch {
+    lastClipboard = "";
+  }
+  provider.refresh();
+}
+
+function startPolling(store: ClipboardStore, provider: PasteBoardPanelProvider): void {
+  stopPolling();
+  const config = vscode.workspace.getConfiguration("pasteBoard");
+  const autoCapture = config.get<boolean>("autoCapture", true);
+  if (!autoCapture) {
+    return;
+  }
+
+  const interval = config.get<number>("pollIntervalMs", 1000);
+  pollTimer = setInterval(() => {
+    void pollClipboard(store, provider);
+  }, interval);
+}
+
+function stopPolling(): void {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = undefined;
+  }
+}
+
+async function pollClipboard(store: ClipboardStore, provider: PasteBoardPanelProvider): Promise<void> {
+  if (!vscode.window.state.focused) {
+    return;
+  }
+
+  try {
+    const text = await vscode.env.clipboard.readText();
+    if (!text || text === lastClipboard) {
+      return;
+    }
+    lastClipboard = text;
+    const created = await store.addText(text, getMaxItems());
+    if (created) {
+      provider.refresh();
+    }
+  } catch {
+  }
+}
+
+function getMaxItems(): number {
+  return vscode.workspace.getConfiguration("pasteBoard").get<number>("maxItems", 25);
+}
