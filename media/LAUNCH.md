@@ -9,27 +9,26 @@ Install ID: `sushilsalimath.pasteboard`
 
 ## Cursor Forum — Show & Tell
 
-**Title:** PasteBoard — sticky clipboard history for Cursor (local-only)
+**Posted:** https://forum.cursor.com/t/pasteboard-sticky-clipboard-history-for-cursor-local-only/180623
+
+**Title:** Made a sticky clipboard history extension for Cursor
 
 **Body:**
 
-I built a small Cursor/VS Code extension called **PasteBoard**.
+Hey — I got tired of re-copying the same stuff while coding. Random URLs, short notes, little bits of code… I’d copy something, lose it two minutes later, copy it again. Win+V exists, but I wanted something that lives inside Cursor as sticky notes.
 
-Problem: I keep re-copying the same bits (URLs, snippets, short notes) while coding. System clipboard history is easy to miss, and I wanted something that lives in the editor as sticky notes.
+So I made PasteBoard.
 
-What it does:
-- Saves what you copy (while Cursor is focused) as sticky notes
-- Pin / search / click to paste
-- Stored only on your machine — nothing uploaded
+While Cursor is focused, whatever you copy shows up as a sticky on a board. Pin the ones you reuse, search when the board gets messy, click to paste. That’s pretty much it.
 
-Install in Cursor:
-1. Extensions (`Ctrl+Shift+X`)
-2. Search **PasteBoard**
-3. Or: `ext install sushilsalimath.pasteboard`
+Everything stays on your machine. Nothing gets uploaded.
 
-Open VSX: https://open-vsx.org/extension/sushilsalimath/pasteboard
+To try it: Extensions → search PasteBoard
+or run `ext install sushilsalimath.pasteboard`
 
-If you try it, a short rating on Open VSX helps discovery a lot. Feedback welcome.
+https://open-vsx.org/extension/sushilsalimath/pasteboard
+
+If it helps and you’ve got 10 seconds, a quick rating on Open VSX would mean a lot. Also curious what you’d want next.
 
 ---
 
