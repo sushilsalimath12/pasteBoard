@@ -46,14 +46,24 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand("pasteBoard.capture", async () => {
       const text = await vscode.env.clipboard.readText();
-      const maxItems = getMaxItems();
-      const created = await store.addText(text, maxItems);
-      if (created) {
-        lastClipboard = created.text;
-        provider.refresh();
-        vscode.window.setStatusBarMessage("Saved to your board", 1500);
-      } else {
+      const created = await saveToBoard(store, provider, text);
+      if (!created) {
         vscode.window.showWarningMessage("Clipboard's empty — copy something first.");
+      }
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("pasteBoard.captureSelection", async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor || editor.selection.isEmpty) {
+        vscode.window.showWarningMessage("Select some text first, then try again.");
+        return;
+      }
+      const text = editor.document.getText(editor.selection);
+      const created = await saveToBoard(store, provider, text);
+      if (!created) {
+        vscode.window.showWarningMessage("That selection was empty.");
       }
     })
   );
@@ -90,6 +100,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   void bootstrapClipboard(store, provider);
   startPolling(store, provider);
+  void showWelcomeTip(context);
 
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
@@ -160,4 +171,38 @@ async function pollClipboard(store: ClipboardStore, provider: PasteBoardPanelPro
 
 function getMaxItems(): number {
   return vscode.workspace.getConfiguration("pasteBoard").get<number>("maxItems", 25);
+}
+
+async function saveToBoard(
+  store: ClipboardStore,
+  provider: PasteBoardPanelProvider,
+  text: string
+): Promise<boolean> {
+  const created = await store.addText(text, getMaxItems());
+  if (!created) {
+    return false;
+  }
+  lastClipboard = created.text;
+  provider.refresh();
+  vscode.window.setStatusBarMessage("Saved to your board", 1500);
+  return true;
+}
+
+async function showWelcomeTip(context: vscode.ExtensionContext): Promise<void> {
+  const tipKey = "pasteBoard.welcomeTip.v2";
+  if (context.globalState.get<boolean>(tipKey)) {
+    return;
+  }
+  await context.globalState.update(tipKey, true);
+  const isMac = process.platform === "darwin";
+  const openKeys = isMac ? "Cmd+Alt+V" : "Ctrl+Alt+V";
+  const selectionKeys = isMac ? "Cmd+Alt+S" : "Ctrl+Alt+S";
+  const pick = await vscode.window.showInformationMessage(
+    `PasteBoard tip: select text → ${selectionKeys} (or right-click → Save Selection). Open board with ${openKeys}.`,
+    "Open board",
+    "Got it"
+  );
+  if (pick === "Open board") {
+    await vscode.commands.executeCommand("pasteBoard.open");
+  }
 }
