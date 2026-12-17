@@ -64,6 +64,7 @@ Or click the **PasteBoard** sticky-notes icon in the Activity Bar.
 3. Open PasteBoard — your copy appears as a sticky
 4. Click a sticky to paste into the active editor
 5. Use **Pin**, **Search**, and **Delete** as needed
+6. Click the color dot on a sticky to tag it yellow, green, blue, or pink — then filter with the dots above the list
 
 ![Paste into editor](media/04-paste-demo.png)
 

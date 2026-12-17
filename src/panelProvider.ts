@@ -48,6 +48,10 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
           await this.store.togglePin(message.id);
           this.refresh();
           break;
+        case "color":
+          await this.store.cycleColor(message.id);
+          this.refresh();
+          break;
         case "delete":
           await this.store.remove(message.id);
           this.refresh();
@@ -158,6 +162,40 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
       background: var(--card-pinned);
       outline: 2px solid #fdcb6e;
     }
+    .note.green { background: #b8e994; }
+    .note.blue { background: #81ecec; }
+    .note.pink { background: #fab1a0; }
+    .note.green.pinned, .note.blue.pinned, .note.pink.pinned { outline-color: rgba(0,0,0,0.25); }
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: #dfe6e9;
+    }
+    .chip.yellow { background: #f6e58d; }
+    .chip.green { background: #b8e994; }
+    .chip.blue { background: #81ecec; }
+    .chip.pink { background: #fab1a0; }
+    .chip.on { border-color: var(--fg); }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.25);
+      padding: 0;
+      background: #f6e58d;
+    }
+    .dot.green { background: #6ab04c; }
+    .dot.blue { background: #0984e3; }
+    .dot.pink { background: #e17055; }
+    .dot.yellow { background: #f9ca24; }
     .note-text {
       white-space: pre-wrap;
       word-break: break-word;
@@ -202,13 +240,22 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     <button id="capture" title="Save what's on the clipboard right now">Save</button>
     <button id="clear" class="ghost" title="Remove everything that isn't pinned">Clear</button>
   </div>
-  <div class="hint">While this window is focused, anything you copy shows up here. Click a note to paste it. Shortcut: Ctrl+Alt+V</div>
+  <div class="filters" id="filters">
+    <button class="chip on" data-filter="all" title="All colors"></button>
+    <button class="chip yellow" data-filter="yellow" title="Yellow"></button>
+    <button class="chip green" data-filter="green" title="Green"></button>
+    <button class="chip blue" data-filter="blue" title="Blue"></button>
+    <button class="chip pink" data-filter="pink" title="Pink"></button>
+  </div>
+  <div class="hint">Click a note to paste. Click the dot to change its color.</div>
   <div id="list" class="list"></div>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
     let items = [];
+    let colorFilter = 'all';
     const list = document.getElementById('list');
     const search = document.getElementById('search');
+    const filters = document.getElementById('filters');
 
     function formatTime(ts) {
       try {
@@ -222,20 +269,30 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
       return text.length > 500 ? text.slice(0, 500) + '…' : text;
     }
 
+    function noteColor(item) {
+      return item.color || 'yellow';
+    }
+
     function render() {
       const q = (search.value || '').toLowerCase().trim();
-      const filtered = !q ? items : items.filter(i => i.text.toLowerCase().includes(q));
+      const filtered = items.filter(i => {
+        const matchesText = !q || i.text.toLowerCase().includes(q);
+        const matchesColor = colorFilter === 'all' || noteColor(i) === colorFilter;
+        return matchesText && matchesColor;
+      });
       if (!filtered.length) {
         list.innerHTML = '<div class="empty">Nothing here yet. Copy some text, or hit Save.</div>';
         return;
       }
       list.innerHTML = filtered.map(item => {
+        const color = noteColor(item);
         const pinnedClass = item.pinned ? ' pinned' : '';
         const pinLabel = item.pinned ? 'Unpin' : 'Pin';
-        return '<div class="note' + pinnedClass + '" data-id="' + item.id + '">' +
+        return '<div class="note ' + color + pinnedClass + '" data-id="' + item.id + '">' +
           '<div class="note-text" data-action="paste" title="Click to paste into your editor">' + escapeHtml(preview(item.text)) + '</div>' +
           '<div class="meta"><span>' + formatTime(item.createdAt) + '</span>' +
           '<div class="actions">' +
+          '<button class="dot ' + color + '" data-action="color" title="Change color"></button>' +
           '<button data-action="copy">Copy</button>' +
           '<button data-action="pin">' + pinLabel + '</button>' +
           '<button data-action="delete">Remove</button>' +
@@ -261,6 +318,17 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
       const action = actionEl ? actionEl.getAttribute('data-action') : 'paste';
       if (!id || !action) return;
       vscode.postMessage({ type: action, id });
+    });
+
+    filters.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const filter = target.getAttribute('data-filter');
+      if (!filter) return;
+      colorFilter = filter;
+      filters.querySelectorAll('.chip').forEach((chip) => chip.classList.remove('on'));
+      target.classList.add('on');
+      render();
     });
 
     search.addEventListener('input', render);

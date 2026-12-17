@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { StickyItem, StickyStoreSnapshot } from "./types";
+import { STICKY_COLORS, StickyColor, StickyItem, StickyStoreSnapshot } from "./types";
 
 const STORAGE_KEY = "pasteBoard.items";
 
@@ -43,6 +43,16 @@ export class ClipboardStore {
     return created;
   }
 
+  async cycleColor(id: string): Promise<void> {
+    const items = this.getAll().map((item) => {
+      if (item.id !== id) {
+        return item;
+      }
+      return { ...item, color: nextColor(item.color) };
+    });
+    await this.save(items);
+  }
+
   async togglePin(id: string): Promise<void> {
     const items = this.getAll().map((item) =>
       item.id === id ? { ...item, pinned: !item.pinned } : item
@@ -73,4 +83,9 @@ export class ClipboardStore {
       return b.createdAt - a.createdAt;
     });
   }
+}
+
+function nextColor(current: StickyColor | undefined): StickyColor {
+  const index = STICKY_COLORS.indexOf(current ?? "yellow");
+  return STICKY_COLORS[(index + 1) % STICKY_COLORS.length];
 }
