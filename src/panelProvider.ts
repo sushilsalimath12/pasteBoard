@@ -5,6 +5,7 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = "pasteBoard.panel";
 
   private view?: vscode.WebviewView;
+  private onDidChange?: () => void;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -12,6 +13,10 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     private readonly onPaste: (text: string) => Promise<void>,
     private readonly onCopy: (text: string) => Promise<void>
   ) {}
+
+  setOnDidChange(listener: () => void): void {
+    this.onDidChange = listener;
+  }
 
   resolveWebviewView(
     webviewView: vscode.WebviewView,
@@ -68,6 +73,7 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
   }
 
   refresh(): void {
+    this.onDidChange?.();
     if (!this.view) {
       return;
     }

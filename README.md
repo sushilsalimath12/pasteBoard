@@ -57,7 +57,7 @@ Open VSX: [open-vsx.org/extension/sushilsalimath/pasteboard](https://open-vsx.or
 | Save selection to board | `Ctrl+Alt+S` | `Cmd+Alt+S` |
 | Paste latest note | `Ctrl+Alt+Shift+V` | `Cmd+Alt+Shift+V` |
 
-Or click the **PasteBoard** sticky-notes icon in the Activity Bar.
+Or click the **PasteBoard** sticky-notes icon in the Activity Bar, or the **PasteBoard** count in the status bar.
 
 1. Keep Cursor/VS Code focused
 2. Copy text as usual — or select text and press `Ctrl+Alt+S` / right-click → **PasteBoard: Save Selection to Board**

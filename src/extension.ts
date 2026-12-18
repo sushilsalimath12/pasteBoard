@@ -4,6 +4,7 @@ import { PasteBoardPanelProvider } from "./panelProvider";
 
 let pollTimer: NodeJS.Timeout | undefined;
 let lastClipboard = "";
+let statusBar: vscode.StatusBarItem | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
   const store = new ClipboardStore(context);
@@ -32,6 +33,14 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.window.setStatusBarMessage("Copied", 1500);
     }
   );
+
+  statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+  statusBar.command = "pasteBoard.open";
+  statusBar.tooltip = "Open PasteBoard";
+  statusBar.show();
+  provider.setOnDidChange(() => updateStatusBar(store));
+  context.subscriptions.push(statusBar);
+  updateStatusBar(store);
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(PasteBoardPanelProvider.viewType, provider)
@@ -118,6 +127,8 @@ export function activate(context: vscode.ExtensionContext): void {
 
 export function deactivate(): void {
   stopPolling();
+  statusBar?.dispose();
+  statusBar = undefined;
 }
 
 async function bootstrapClipboard(store: ClipboardStore, provider: PasteBoardPanelProvider): Promise<void> {
@@ -171,6 +182,17 @@ async function pollClipboard(store: ClipboardStore, provider: PasteBoardPanelPro
 
 function getMaxItems(): number {
   return vscode.workspace.getConfiguration("pasteBoard").get<number>("maxItems", 25);
+}
+
+function updateStatusBar(store: ClipboardStore): void {
+  if (!statusBar) {
+    return;
+  }
+  const count = store.getAll().length;
+  statusBar.text = count ? `$(note) PasteBoard ${count}` : "$(note) PasteBoard";
+  statusBar.tooltip = count
+    ? `${count} note${count === 1 ? "" : "s"} — click to open PasteBoard`
+    : "Open PasteBoard";
 }
 
 async function saveToBoard(
