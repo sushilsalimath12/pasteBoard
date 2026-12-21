@@ -86,12 +86,12 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("pasteBoard.pasteLatest", async () => {
-      const items = store.getAll();
-      if (!items.length) {
+      const latest = store.getLatest();
+      if (!latest) {
         vscode.window.showWarningMessage("Nothing on the board yet.");
         return;
       }
-      const text = items[0].text;
+      const text = latest.text;
       const editor = vscode.window.activeTextEditor;
       if (!editor) {
         await vscode.env.clipboard.writeText(text);

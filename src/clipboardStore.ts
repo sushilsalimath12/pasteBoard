@@ -11,6 +11,15 @@ export class ClipboardStore {
     return raw?.items ?? [];
   }
 
+  getLatest(): StickyItem | undefined {
+    return this.getAll().reduce<StickyItem | undefined>((latest, item) => {
+      if (!latest || item.createdAt > latest.createdAt) {
+        return item;
+      }
+      return latest;
+    }, undefined);
+  }
+
   async save(items: StickyItem[]): Promise<void> {
     await this.context.globalState.update(STORAGE_KEY, { items } satisfies StickyStoreSnapshot);
   }
