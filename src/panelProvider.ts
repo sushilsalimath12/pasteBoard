@@ -11,7 +11,9 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     private readonly extensionUri: vscode.Uri,
     private readonly store: ClipboardStore,
     private readonly onPaste: (text: string) => Promise<void>,
-    private readonly onCopy: (text: string) => Promise<void>
+    private readonly onCopy: (text: string) => Promise<void>,
+    private readonly onDelete: (id: string) => Promise<void>,
+    private readonly onClear: () => Promise<void>
   ) {}
 
   setOnDidChange(listener: () => void): void {
@@ -58,12 +60,10 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
           this.refresh();
           break;
         case "delete":
-          await this.store.remove(message.id);
-          this.refresh();
+          await this.onDelete(message.id);
           break;
         case "clear":
-          await this.store.clearUnpinned(this.getMaxItems());
-          this.refresh();
+          await this.onClear();
           break;
         case "capture":
           vscode.commands.executeCommand("pasteBoard.capture");
@@ -79,10 +79,6 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     }
     const items = this.store.getAll();
     this.view.webview.postMessage({ type: "items", items });
-  }
-
-  private getMaxItems(): number {
-    return vscode.workspace.getConfiguration("pasteBoard").get<number>("maxItems", 25);
   }
 
   private getHtml(webview: vscode.Webview): string {

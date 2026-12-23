@@ -69,20 +69,50 @@ export class ClipboardStore {
     await this.save(items);
   }
 
-  async remove(id: string): Promise<void> {
-    await this.save(this.getAll().filter((item) => item.id !== id));
+  async remove(id: string): Promise<StickyItem | undefined> {
+    const items = this.getAll();
+    const removed = items.find((item) => item.id === id);
+    if (!removed) {
+      return undefined;
+    }
+    await this.save(items.filter((item) => item.id !== id));
+    return removed;
   }
 
-  async clearUnpinned(maxItems: number): Promise<void> {
-    const pinned = this.getAll().filter((item) => item.pinned);
+  async clearUnpinned(maxItems: number): Promise<StickyItem[]> {
+    const items = this.getAll();
+    const removed = items.filter((item) => !item.pinned);
+    const pinned = items.filter((item) => item.pinned);
     await this.save(this.enforceLimit(pinned, maxItems));
+    return removed;
   }
 
-  private enforceLimit(items: StickyItem[], maxItems: number): StickyItem[] {
+  async restoreItems(restored: StickyItem[], maxItems: number): Promise<void> {
+    if (!restored.length) {
+      return;
+    }
+    const current = this.getAll();
+    const currentIds = new Set(current.map((item) => item.id));
+    const missing = restored.filter((item) => !currentIds.has(item.id));
+    if (!missing.length) {
+      return;
+    }
+    const preferIds = new Set(missing.map((item) => item.id));
+    await this.save(this.enforceLimit([...missing, ...current], maxItems, preferIds));
+  }
+
+  private enforceLimit(items: StickyItem[], maxItems: number, preferIds?: Set<string>): StickyItem[] {
     const pinned = items.filter((item) => item.pinned);
     const unpinned = items
       .filter((item) => !item.pinned)
-      .sort((a, b) => b.createdAt - a.createdAt);
+      .sort((a, b) => {
+        const aPreferred = preferIds?.has(a.id) ? 1 : 0;
+        const bPreferred = preferIds?.has(b.id) ? 1 : 0;
+        if (aPreferred !== bPreferred) {
+          return bPreferred - aPreferred;
+        }
+        return b.createdAt - a.createdAt;
+      });
 
     const room = Math.max(0, maxItems - pinned.length);
     return [...pinned, ...unpinned.slice(0, room)].sort((a, b) => {

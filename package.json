@@ -3,7 +3,7 @@
   "displayName": "PasteBoard",
   "description": "Sticky clipboard history for Cursor and VS Code. Save copies as sticky notes, pin favorites, search, and paste with one click — all stored locally.",
   "icon": "media/icon.png",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "publisher": "sushilsalimath",
   "author": {
     "name": "Sushil Salimath"
@@ -52,6 +52,10 @@
       {
         "command": "pasteBoard.pasteLatest",
         "title": "PasteBoard: Paste Latest Note"
+      },
+      {
+        "command": "pasteBoard.undo",
+        "title": "PasteBoard: Undo Last Remove or Clear"
       }
     ],
     "menus": {

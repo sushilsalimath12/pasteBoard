@@ -1,10 +1,12 @@
 import * as vscode from "vscode";
 import { ClipboardStore } from "./clipboardStore";
 import { PasteBoardPanelProvider } from "./panelProvider";
+import { StickyItem } from "./types";
 
 let pollTimer: NodeJS.Timeout | undefined;
 let lastClipboard = "";
 let statusBar: vscode.StatusBarItem | undefined;
+let lastRemoved: StickyItem[] | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
   const store = new ClipboardStore(context);
@@ -31,6 +33,12 @@ export function activate(context: vscode.ExtensionContext): void {
       await vscode.env.clipboard.writeText(text);
       lastClipboard = text;
       vscode.window.setStatusBarMessage("Copied", 1500);
+    },
+    async (id) => {
+      await deleteNote(store, provider, id);
+    },
+    async () => {
+      await clearNotes(store, provider);
     }
   );
 
@@ -79,8 +87,13 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("pasteBoard.clear", async () => {
-      await store.clearUnpinned(getMaxItems());
-      provider.refresh();
+      await clearNotes(store, provider);
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("pasteBoard.undo", async () => {
+      await undoLastRemove(store, provider);
     })
   );
 
@@ -193,6 +206,57 @@ function updateStatusBar(store: ClipboardStore): void {
   statusBar.tooltip = count
     ? `${count} note${count === 1 ? "" : "s"} — click to open PasteBoard`
     : "Open PasteBoard";
+}
+
+async function deleteNote(
+  store: ClipboardStore,
+  provider: PasteBoardPanelProvider,
+  id: string
+): Promise<void> {
+  const removed = await store.remove(id);
+  provider.refresh();
+  if (!removed) {
+    return;
+  }
+  await offerUndo(store, provider, [removed], "Note removed.");
+}
+
+async function clearNotes(store: ClipboardStore, provider: PasteBoardPanelProvider): Promise<void> {
+  const removed = await store.clearUnpinned(getMaxItems());
+  provider.refresh();
+  if (!removed.length) {
+    vscode.window.showInformationMessage("Nothing to clear. Pinned notes stay.");
+    return;
+  }
+  const label = removed.length === 1 ? "1 note cleared." : `${removed.length} notes cleared.`;
+  await offerUndo(store, provider, removed, label);
+}
+
+async function offerUndo(
+  store: ClipboardStore,
+  provider: PasteBoardPanelProvider,
+  removed: StickyItem[],
+  message: string
+): Promise<void> {
+  lastRemoved = removed;
+  const pick = await vscode.window.showInformationMessage(message, "Undo");
+  if (pick === "Undo") {
+    await undoLastRemove(store, provider);
+  }
+}
+
+async function undoLastRemove(
+  store: ClipboardStore,
+  provider: PasteBoardPanelProvider
+): Promise<void> {
+  if (!lastRemoved?.length) {
+    vscode.window.showWarningMessage("Nothing to undo.");
+    return;
+  }
+  await store.restoreItems(lastRemoved, getMaxItems());
+  lastRemoved = undefined;
+  provider.refresh();
+  vscode.window.setStatusBarMessage("Restored", 1500);
 }
 
 async function saveToBoard(
