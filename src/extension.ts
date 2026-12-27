@@ -104,19 +104,19 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.window.showWarningMessage("Nothing on the board yet.");
         return;
       }
-      const text = latest.text;
-      const editor = vscode.window.activeTextEditor;
-      if (!editor) {
-        await vscode.env.clipboard.writeText(text);
+      await pasteText(latest.text);
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("pasteBoard.pasteByIndex", async (index?: number) => {
+      const number = typeof index === "number" ? index : 0;
+      const item = provider.getItemByNumber(number);
+      if (!item) {
+        vscode.window.showWarningMessage(`No note #${number} on the board.`);
         return;
       }
-      await editor.edit((editBuilder) => {
-        if (editor.selection.isEmpty) {
-          editBuilder.insert(editor.selection.active, text);
-        } else {
-          editBuilder.replace(editor.selection, text);
-        }
-      });
+      await pasteText(item.text);
     })
   );
 
@@ -197,6 +197,22 @@ function getMaxItems(): number {
   return vscode.workspace.getConfiguration("pasteBoard").get<number>("maxItems", 25);
 }
 
+async function pasteText(text: string): Promise<void> {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor) {
+    await vscode.env.clipboard.writeText(text);
+    vscode.window.showInformationMessage("No editor open, so I copied it to your clipboard instead.");
+    return;
+  }
+  await editor.edit((editBuilder) => {
+    if (editor.selection.isEmpty) {
+      editBuilder.insert(editor.selection.active, text);
+    } else {
+      editBuilder.replace(editor.selection, text);
+    }
+  });
+}
+
 function updateStatusBar(store: ClipboardStore): void {
   if (!statusBar) {
     return;
@@ -275,7 +291,7 @@ async function saveToBoard(
 }
 
 async function showWelcomeTip(context: vscode.ExtensionContext): Promise<void> {
-  const tipKey = "pasteBoard.welcomeTip.v2";
+  const tipKey = "pasteBoard.welcomeTip.v3";
   if (context.globalState.get<boolean>(tipKey)) {
     return;
   }
@@ -283,8 +299,9 @@ async function showWelcomeTip(context: vscode.ExtensionContext): Promise<void> {
   const isMac = process.platform === "darwin";
   const openKeys = isMac ? "Cmd+Alt+V" : "Ctrl+Alt+V";
   const selectionKeys = isMac ? "Cmd+Alt+S" : "Ctrl+Alt+S";
+  const pasteKeys = isMac ? "Cmd+Alt+1" : "Ctrl+Alt+1";
   const pick = await vscode.window.showInformationMessage(
-    `PasteBoard tip: select text → ${selectionKeys} (or right-click → Save Selection). Open board with ${openKeys}.`,
+    `PasteBoard tip: select text → ${selectionKeys} (or right-click → Save Selection). Open board with ${openKeys}. Notes are numbered — ${pasteKeys} pastes #1.`,
     "Open board",
     "Got it"
   );

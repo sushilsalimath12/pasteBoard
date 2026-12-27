@@ -56,13 +56,14 @@ Open VSX: [open-vsx.org/extension/sushilsalimath/pasteboard](https://open-vsx.or
 | Capture clipboard now | `Ctrl+Alt+C` | `Cmd+Alt+C` |
 | Save selection to board | `Ctrl+Alt+S` | `Cmd+Alt+S` |
 | Paste latest copy | `Ctrl+Alt+Shift+V` | `Cmd+Alt+Shift+V` |
+| Paste note #1 to #9 | `Ctrl+Alt+1` … `Ctrl+Alt+9` | `Cmd+Alt+1` … `Cmd+Alt+9` |
 
 Or click the **PasteBoard** sticky-notes icon in the Activity Bar, or the **PasteBoard** count in the status bar.
 
 1. Keep Cursor/VS Code focused
 2. Copy text as usual — or select text and press `Ctrl+Alt+S` / right-click → **PasteBoard: Save Selection to Board**
 3. Open PasteBoard — your copy appears as a sticky
-4. Click a sticky to paste into the active editor, or press `Ctrl+Alt+Shift+V` to paste your most recent copy (pinned notes stay on top of the board and do not change this)
+4. Click a sticky to paste into the active editor, or press `Ctrl+Alt+Shift+V` to paste your most recent copy (pinned notes stay on top of the board and do not change this). Each sticky shows a number — `Ctrl+Alt+1` pastes #1, `Ctrl+Alt+2` pastes #2, up through 9. Search or color filter updates the numbers to match the notes you can see
 5. Use **Pin**, **Search**, and **Remove** as needed. If you Remove or Clear by mistake, click **Undo** on the popup, or run **PasteBoard: Undo Last Remove or Clear**
 6. Click the color dot on a sticky to tag it yellow, green, blue, or pink — then filter with the dots above the list
 

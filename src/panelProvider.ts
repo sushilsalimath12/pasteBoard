@@ -6,6 +6,8 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
 
   private view?: vscode.WebviewView;
   private onDidChange?: () => void;
+  private visibleIds: string[] = [];
+  private visibleReady = false;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -20,6 +22,15 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     this.onDidChange = listener;
   }
 
+  getItemByNumber(number: number): { id: string; text: string } | undefined {
+    const ids = this.visibleReady ? this.visibleIds : this.store.getAll().map((item) => item.id);
+    const id = ids[number - 1];
+    if (!id) {
+      return undefined;
+    }
+    return this.store.getAll().find((item) => item.id === id);
+  }
+
   resolveWebviewView(
     webviewView: vscode.WebviewView,
     _context: vscode.WebviewViewResolveContext,
@@ -31,11 +42,20 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
       localResourceRoots: [this.extensionUri],
     };
     webviewView.webview.html = this.getHtml(webviewView.webview);
+    webviewView.onDidDispose(() => {
+      this.view = undefined;
+      this.visibleIds = [];
+      this.visibleReady = false;
+    });
 
     webviewView.webview.onDidReceiveMessage(async (message) => {
       switch (message.type) {
         case "ready":
           this.refresh();
+          break;
+        case "visible":
+          this.visibleIds = Array.isArray(message.ids) ? message.ids : [];
+          this.visibleReady = true;
           break;
         case "paste": {
           const item = this.store.getAll().find((entry) => entry.id === message.id);
@@ -168,6 +188,14 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     .note.blue { background: #81ecec; }
     .note.pink { background: #fab1a0; }
     .note.green.pinned, .note.blue.pinned, .note.pink.pinned { outline-color: rgba(0,0,0,0.25); }
+    .num {
+      display: inline-block;
+      min-width: 22px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #636e72;
+    }
     .filters {
       display: flex;
       gap: 6px;
@@ -249,7 +277,7 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     <button class="chip blue" data-filter="blue" title="Blue"></button>
     <button class="chip pink" data-filter="pink" title="Pink"></button>
   </div>
-  <div class="hint">Click a note to paste. Click the dot to change its color.</div>
+  <div class="hint">Click a note to paste. Notes are numbered. Ctrl+Alt+1 pastes #1, up through Ctrl+Alt+9. Click the dot to change color.</div>
   <div id="list" class="list"></div>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
@@ -282,15 +310,17 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
         const matchesColor = colorFilter === 'all' || noteColor(i) === colorFilter;
         return matchesText && matchesColor;
       });
+      vscode.postMessage({ type: 'visible', ids: filtered.map(i => i.id) });
       if (!filtered.length) {
         list.innerHTML = '<div class="empty">Nothing here yet. Copy some text, or hit Save.</div>';
         return;
       }
-      list.innerHTML = filtered.map(item => {
+      list.innerHTML = filtered.map((item, index) => {
         const color = noteColor(item);
         const pinnedClass = item.pinned ? ' pinned' : '';
         const pinLabel = item.pinned ? 'Unpin' : 'Pin';
         return '<div class="note ' + color + pinnedClass + '" data-id="' + item.id + '">' +
+          '<div class="num">#' + (index + 1) + '</div>' +
           '<div class="note-text" data-action="paste" title="Click to paste into your editor">' + escapeHtml(preview(item.text)) + '</div>' +
           '<div class="meta"><span>' + formatTime(item.createdAt) + '</span>' +
           '<div class="actions">' +
