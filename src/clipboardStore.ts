@@ -62,6 +62,20 @@ export class ClipboardStore {
     await this.save(items);
   }
 
+  async setColorForIds(ids: string[], color: StickyColor): Promise<number> {
+    const idSet = new Set(ids);
+    let changed = 0;
+    const items = this.getAll().map((item) => {
+      if (!idSet.has(item.id) || item.color === color) {
+        return item;
+      }
+      changed += 1;
+      return { ...item, color };
+    });
+    await this.save(items);
+    return changed;
+  }
+
   async togglePin(id: string): Promise<void> {
     const items = this.getAll().map((item) =>
       item.id === id ? { ...item, pinned: !item.pinned } : item

@@ -65,7 +65,7 @@ Or click the **PasteBoard** sticky-notes icon in the Activity Bar, or the **Past
 3. Open PasteBoard — your copy appears as a sticky
 4. Click a sticky to paste into the active editor, or press `Ctrl+Alt+Shift+V` to paste your most recent copy (pinned notes stay on top of the board and do not change this). Each sticky shows a number — `Ctrl+Alt+1` pastes #1, `Ctrl+Alt+2` pastes #2, up through 9. Search or color filter updates the numbers to match the notes you can see
 5. Use **Pin**, **Search**, and **Remove** as needed. If you Remove or Clear by mistake, click **Undo** on the popup, or run **PasteBoard: Undo Last Remove or Clear**
-6. Click the color dot on a sticky to tag it yellow, green, blue, or pink — then filter with the dots above the list
+6. Click the color dot on a sticky to tag it yellow, green, blue, or pink — then filter with the dots above the list. Use **Paint visible** to color every note currently on screen
 
 ![Paste into editor](media/04-paste-demo.png)
 

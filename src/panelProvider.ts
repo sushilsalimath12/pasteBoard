@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { ClipboardStore } from "./clipboardStore";
+import { STICKY_COLORS, StickyColor } from "./types";
 
 export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = "pasteBoard.panel";
@@ -79,6 +80,29 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
           await this.store.cycleColor(message.id);
           this.refresh();
           break;
+        case "paint": {
+          const color = message.color as StickyColor;
+          if (!STICKY_COLORS.includes(color)) {
+            vscode.window.showWarningMessage("Pick yellow, green, blue, or pink to paint the notes on screen.");
+            break;
+          }
+          const ids = Array.isArray(message.ids) ? message.ids : this.visibleIds;
+          if (!ids.length) {
+            vscode.window.showInformationMessage("No notes on screen to paint.");
+            break;
+          }
+          const changed = await this.store.setColorForIds(ids, color);
+          this.refresh();
+          if (!changed) {
+            vscode.window.setStatusBarMessage("Those notes already have that color", 1500);
+          } else {
+            vscode.window.setStatusBarMessage(
+              changed === 1 ? "Painted 1 note" : `Painted ${changed} notes`,
+              1500
+            );
+          }
+          break;
+        }
         case "delete":
           await this.onDelete(message.id);
           break;
@@ -200,6 +224,18 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
       display: flex;
       gap: 6px;
       margin-bottom: 10px;
+      align-items: center;
+    }
+    .paint-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .paint-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-right: 2px;
     }
     .chip {
       width: 18px;
@@ -277,7 +313,14 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     <button class="chip blue" data-filter="blue" title="Blue"></button>
     <button class="chip pink" data-filter="pink" title="Pink"></button>
   </div>
-  <div class="hint">Click a note to paste. Notes are numbered. Ctrl+Alt+1 pastes #1, up through Ctrl+Alt+9. Click the dot to change color.</div>
+  <div class="paint-row" id="paintRow">
+    <span class="paint-label">Paint visible</span>
+    <button class="chip yellow" data-paint="yellow" title="Paint visible notes yellow"></button>
+    <button class="chip green" data-paint="green" title="Paint visible notes green"></button>
+    <button class="chip blue" data-paint="blue" title="Paint visible notes blue"></button>
+    <button class="chip pink" data-paint="pink" title="Paint visible notes pink"></button>
+  </div>
+  <div class="hint">Click a note to paste. Notes are numbered. Ctrl+Alt+1 pastes #1, up through Ctrl+Alt+9. Filter with the first color row. Paint visible colors every note you can see.</div>
   <div id="list" class="list"></div>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
@@ -286,6 +329,7 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     const list = document.getElementById('list');
     const search = document.getElementById('search');
     const filters = document.getElementById('filters');
+    const paintRow = document.getElementById('paintRow');
 
     function formatTime(ts) {
       try {
@@ -366,6 +410,23 @@ export class PasteBoardPanelProvider implements vscode.WebviewViewProvider {
     search.addEventListener('input', render);
     document.getElementById('capture').addEventListener('click', () => vscode.postMessage({ type: 'capture' }));
     document.getElementById('clear').addEventListener('click', () => vscode.postMessage({ type: 'clear' }));
+    paintRow.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const color = target.getAttribute('data-paint');
+      if (!color) return;
+      const q = (search.value || '').toLowerCase().trim();
+      const ids = items.filter(i => {
+        const matchesText = !q || i.text.toLowerCase().includes(q);
+        const matchesColor = colorFilter === 'all' || noteColor(i) === colorFilter;
+        return matchesText && matchesColor;
+      }).map(i => i.id);
+      vscode.postMessage({ type: 'paint', color, ids });
+      colorFilter = 'all';
+      filters.querySelectorAll('.chip').forEach((chip) => chip.classList.remove('on'));
+      const allChip = filters.querySelector('[data-filter="all"]');
+      if (allChip) allChip.classList.add('on');
+    });
 
     window.addEventListener('message', (event) => {
       const message = event.data;
