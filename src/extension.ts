@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { ClipboardStore } from "./clipboardStore";
 import { PasteBoardPanelProvider } from "./panelProvider";
 import { StickyItem } from "./types";
+import { looksLikeSecret } from "./secretGuard";
 
 let pollTimer: NodeJS.Timeout | undefined;
 let lastClipboard = "";
@@ -63,6 +64,14 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand("pasteBoard.capture", async () => {
       const text = await vscode.env.clipboard.readText();
+      if (!text.trim()) {
+        vscode.window.showWarningMessage("Clipboard's empty — copy something first.");
+        return;
+      }
+      if (shouldSkipSecret(text)) {
+        vscode.window.showWarningMessage("That looks like a password or key, so I left it off the board.");
+        return;
+      }
       const created = await saveToBoard(store, provider, text);
       if (!created) {
         vscode.window.showWarningMessage("Clipboard's empty — copy something first.");
@@ -78,6 +87,14 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       const text = editor.document.getText(editor.selection);
+      if (!text.trim()) {
+        vscode.window.showWarningMessage("That selection was empty.");
+        return;
+      }
+      if (shouldSkipSecret(text)) {
+        vscode.window.showWarningMessage("That looks like a password or key, so I left it off the board.");
+        return;
+      }
       const created = await saveToBoard(store, provider, text);
       if (!created) {
         vscode.window.showWarningMessage("That selection was empty.");
@@ -185,6 +202,9 @@ async function pollClipboard(store: ClipboardStore, provider: PasteBoardPanelPro
       return;
     }
     lastClipboard = text;
+    if (shouldSkipSecret(text)) {
+      return;
+    }
     const created = await store.addText(text, getMaxItems());
     if (created) {
       provider.refresh();
@@ -195,6 +215,11 @@ async function pollClipboard(store: ClipboardStore, provider: PasteBoardPanelPro
 
 function getMaxItems(): number {
   return vscode.workspace.getConfiguration("pasteBoard").get<number>("maxItems", 25);
+}
+
+function shouldSkipSecret(text: string): boolean {
+  const skipSecrets = vscode.workspace.getConfiguration("pasteBoard").get<boolean>("skipSecrets", true);
+  return skipSecrets && looksLikeSecret(text);
 }
 
 async function pasteText(text: string): Promise<void> {

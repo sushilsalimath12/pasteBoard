@@ -1,9 +1,9 @@
 {
   "name": "pasteboard",
   "displayName": "PasteBoard",
-  "description": "Sticky clipboard history for Cursor and VS Code. Save copies as sticky notes, pin favorites, search, and paste with one click — all stored locally.",
+  "description": "Sticky clipboard history for Cursor and VS Code. Save copies as sticky notes, pin favorites, search, and paste with one click — stored locally, and password-like copies stay off the board.",
   "icon": "media/icon.png",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "publisher": "sushilsalimath",
   "author": {
     "name": "Sushil Salimath"
@@ -142,6 +142,11 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically save what you copy while this window is focused."
+        },
+        "pasteBoard.skipSecrets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Leave password-like and key-like copies off the board."
         }
       }
     }

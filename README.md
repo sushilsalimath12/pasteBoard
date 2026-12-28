@@ -19,6 +19,7 @@ Everything stays **on your machine**. Nothing is uploaded.
 - Stop re-copying the same snippet five times
 - Pin the few notes you reuse all day
 - Search older copies without leaving the editor
+- Password-like and key-like copies stay off the board
 - Works the same for every user — no special setup
 
 ![Sticky notes](media/03-sticky-notes.png)
@@ -78,6 +79,7 @@ Or click the **PasteBoard** sticky-notes icon in the Activity Bar, or the **Past
 - Clipboard text is stored **only on your computer** (editor local storage)
 - Nothing is sent to a server
 - Other installs get their **own** history — nobody shares your copies
+- Copies that look like passwords or API keys are left off the board by default
 
 ---
 
@@ -90,6 +92,7 @@ Search Settings for `PasteBoard`:
 | `pasteBoard.maxItems` | `25` | Max notes kept (pinned always stay) |
 | `pasteBoard.pollIntervalMs` | `1000` | How often clipboard is checked |
 | `pasteBoard.autoCapture` | `true` | Auto-save copies while focused |
+| `pasteBoard.skipSecrets` | `true` | Leave password-like and key-like copies off the board |
 
 ---
 
